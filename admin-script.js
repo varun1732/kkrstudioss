@@ -333,12 +333,12 @@ function setupEventListeners() {
     const dateFilter = document.getElementById('dateFilter');
     const statusFilter = document.getElementById('statusFilter');
     const searchInput = document.getElementById('searchInput');
-    const clearFilters = document.getElementById('clearFilters');
+    const clearFiltersBtn = document.getElementById('clearFilters');
     
     if (dateFilter) dateFilter.addEventListener('change', filterBookings);
     if (statusFilter) statusFilter.addEventListener('change', filterBookings);
     if (searchInput) searchInput.addEventListener('input', filterBookings);
-    if (clearFilters) clearFilters.addEventListener('click', clearFilters);
+    if (clearFiltersBtn) clearFiltersBtn.addEventListener('click', clearFilters);
     
     // Modal event listeners
     const confirmModal = document.getElementById('confirmModal');
@@ -401,12 +401,7 @@ function openConfirmModal(bookingId) {
         return;
     }
     
-    const timeObj = new Date(`2000-01-01T${booking.time}`);
-    const displayTime = timeObj.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
-    });
+    const displayTime = getTimeSlotText(booking.time);
     
     document.getElementById('bookingDetails').innerHTML = `
         <div class="booking-details-modal">
@@ -478,12 +473,7 @@ function cancelBooking(bookingId) {
     
     currentCancelBooking = booking;
     
-    const timeObj = new Date(`2000-01-01T${booking.time}`);
-    const displayTime = timeObj.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
-    });
+    const displayTime = getTimeSlotText(booking.time);
     
     document.getElementById('cancelBookingDetails').innerHTML = `
         <div class="booking-details-modal">
@@ -633,26 +623,29 @@ function formatDate(dateString) {
 }
 
 // Get time slot text
-function getTimeSlotText(time) {
-    const timeObj = new Date(`2000-01-01T${time}`);
+function getTimeSlotText(timeOrRange) {
+    // If already a 12-hour range like '09:00 AM-10:00 AM', normalize spacing and return
+    if (/\b(AM|PM)\b/.test(timeOrRange) && timeOrRange.includes('-')) {
+        return timeOrRange.replace(/\s*-\s*|\s*–\s*|\s*—\s*/g, ' - ');
+    }
+    // Otherwise treat as 24-hour HH:MM and compute 1-hour range
+    const timeObj = new Date(`2000-01-01T${timeOrRange}`);
+    if (isNaN(timeObj)) {
+        return timeOrRange;
+    }
     const startTime = timeObj.toLocaleTimeString('en-US', {
         hour: 'numeric',
         minute: '2-digit',
         hour12: true
     });
-    
     const endTimeObj = new Date(timeObj.getTime() + 60 * 60 * 1000);
     const endTime = endTimeObj.toLocaleTimeString('en-US', {
         hour: 'numeric',
         minute: '2-digit',
         hour12: true
     });
-    
     return `${startTime} - ${endTime}`;
 }
 
 // Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM loaded, initializing admin panel...');
-    initializeAdmin();
-}); 
+// Duplicate DOMContentLoaded initializer removed to prevent double initialization
